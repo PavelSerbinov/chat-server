@@ -23,7 +23,7 @@ public class ChatServerAppl {
         Thread senderThread = new Thread(sender);
         senderThread.setDaemon(true);
         senderThread.start();
-        ExecutorService service = Executors.newFixedThreadPool(2);
+        ExecutorService service = Executors.newFixedThreadPool(12);
         try (ServerSocket serverSocket = new ServerSocket(port)) {
             while (true) {
                 System.out.println("Server waiting...");

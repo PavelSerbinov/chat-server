@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Set;
 
 public class ChatServerSender implements Runnable {
@@ -17,16 +18,25 @@ public class ChatServerSender implements Runnable {
         clients = new HashSet<>();
     }
 
-    public boolean addClient(Socket socket) throws IOException {
+    public synchronized boolean addClient(Socket socket) throws IOException {
         return clients.add(new PrintWriter(socket.getOutputStream(), true));
     }
 
     @Override
     public void run() {
-        while (true){
+        while (true) {
             String message = messageBox.pop();
-            clients.forEach(c -> c.println(message));
-            System.out.println("size = " + clients.size());
+            synchronized (this) {
+                Iterator<PrintWriter> iterator = clients.iterator();
+                while (iterator.hasNext()) {
+                    PrintWriter clientWriter = iterator.next();
+                    clientWriter.println(message);
+                    if (clientWriter.checkError()) {
+                        iterator.remove();
+                    }
+                }
+                System.out.println("size = " + clients.size());
+            }
         }
     }
 }
