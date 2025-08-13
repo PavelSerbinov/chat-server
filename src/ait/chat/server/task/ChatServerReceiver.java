@@ -16,6 +16,7 @@ public class ChatServerReceiver implements Runnable {
         this.messageBox = messageBox;
     }
 
+
     @Override
     public void run() {
         try (Socket socket = this.socket) {
